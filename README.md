@@ -4,7 +4,7 @@ A Guardian unlock tracker for Elite Dangerous. It watches your game journals whi
 
 ![EliaD showing the Guardian site you've landed at and an unlock that's ready to hand in](docs/screenshot.png)
 
-EliaD runs on **Windows** only, since that's where Elite Dangerous writes its journals.
+EliaD is built for **Windows**. If you play on Linux through Steam's Proton, running it from source and pointing it at your journal folder may work, but that isn't tested.
 
 ## Download
 
