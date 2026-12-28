@@ -28,7 +28,7 @@
       "signExecutable": false
     },
     "portable": {
-      "artifactName": "EliaD-${version}-portable.exe"
+      "artifactName": "EliaD-${version}.exe"
     },
     "directories": {
       "output": "dist"
