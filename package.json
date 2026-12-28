@@ -1,0 +1,41 @@
+{
+  "name": "eliad",
+  "productName": "EliaD",
+  "version": "1.0.0",
+  "description": "Guardian unlock tracker for Elite Dangerous that reads your game journals live.",
+  "main": "main.js",
+  "author": "",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "local.eliad.app",
+    "productName": "EliaD",
+    "files": [
+      "main.js",
+      "preload.js",
+      "shared/**",
+      "app/**",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "build/icon.ico",
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "EliaD-${version}-portable.exe"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

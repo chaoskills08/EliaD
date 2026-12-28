@@ -1,0 +1,26 @@
+/* additions on top of the tracker's own look */
+button.small{min-height:36px;padding:0 12px;font-size:14px;border-width:1px}
+.livepill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}
+.dot.warn{background:var(--acc)}
+.banner{background:var(--panel);border:1px solid var(--g);border-radius:12px;padding:14px 16px;margin-top:22px}
+.banner.go{border-color:var(--ok)}
+.banner h3{margin:0 0 6px;font-size:19px}
+.banner p{margin:4px 0;color:var(--mut)}
+.banner ul{margin:6px 0 0;padding-left:20px}
+.group{margin-bottom:22px}
+.group>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:12px;padding:6px 0 10px;font-size:20px;font-weight:600}
+.group>summary::-webkit-details-marker{display:none}
+.group>summary::before{content:"";border:6px solid transparent;border-left:8px solid var(--g);align-self:center;transition:transform .15s}
+.group[open]>summary::before{transform:rotate(90deg) translate(2px,2px)}
+.group>summary small{font-size:14px;color:var(--mut);font-weight:400}
+.card .from{font-size:12px;color:var(--ok);margin-left:4px}
+.chk input:disabled{opacity:.7}
+.brokers{display:grid;gap:6px;margin-top:8px}
+.brokers div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.brokers b{font-weight:600}
+.why{font-size:14px;color:var(--mut)}
+td .why{display:block}
+.opts label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+.opts label.chk input{width:22px;height:22px}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EliaD</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+</head><body>
+<header><div class="hd"><div>
+<h1>EliaD</h1>
+<p>Guardian unlocks, read live from your Elite Dangerous journals. Tick what you want; EliaD tracks the materials, marks unlocks as you hand them in, and plans where to farm.</p>
+<div class="acts"><span id="live" class="livepill"><i class="dot"></i><span id="liveText">Reading your journals…</span></span><button id="pick" type="button" class="small">Change journal folder</button></div>
+<div id="status"></div>
+</div><div class="ring" id="ring" style="--p:0"><div><b id="pct">0%</b><span id="ringLabel">of chosen unlocks</span></div></div></div></header>
+<main>
+<div id="here"></div>
+<div id="ready"></div>
+<section><h2>Unlocks</h2><p class="sub">Each unlock is a one-time trade at a Guardian Technology Broker. Unlocks you've handed in are ticked automatically from your journals.</p>
+<div class="opts"><label class="chk"><input type="checkbox" id="hideDone"> Hide unlocked</label></div>
+<div id="groups"></div></section>
+<section><h2>Shopping list</h2><p class="sub">Totals for every unlock marked "Want" that isn't unlocked yet. Cargo only counts what's in the hold of the ship you're flying.</p>
+<table class="stack"><thead><tr><th>Material</th><th>Type</th><th>Have</th><th>Need</th><th>Still to get</th><th>Where</th></tr></thead><tbody id="list"></tbody></table></section>
+<section><h2>Where to farm</h2><p class="sub">Sites are ranked by how much of what you still need they give per hour, counting the trip from where you are. Amounts per visit are rough estimates, so treat the ranking as a guide.</p>
+<div class="opts"><label>Measure from<select id="origin"></select></label><label>Jump range (ly)<input id="jr" type="number" min="5" max="120" step="1"></label><span class="why" id="posinfo"></span></div>
+<div class="route" id="route"></div>
+<table class="stack"><thead><tr><th>Site</th><th>Type</th><th>Distance</th><th>Gives that you still need</th><th>Trip</th><th>Per hour</th></tr></thead><tbody id="sites"></tbody></table>
+<h3 class="t">Cargo to buy</h3><p class="sub">Looked up live on Spansh from the system you're in. Stock changes, so it's worth a check before a long trip.</p>
+<table class="stack"><thead><tr><th>Commodity</th><th>Still to get</th><th>Nearest market</th></tr></thead><tbody id="mk"></tbody></table></section>
+<p class="sub" style="margin-top:20px">Recipes from Inara's Technology Broker guides. Site and broker locations from Spansh, the Anti-Xeno Initiative and community guides. Check the broker screen in game before trading, since Frontier can change recipes.</p>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>
