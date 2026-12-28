@@ -29,10 +29,13 @@ npm start
 ## Build the Windows app
 
 ```
-npm run dist
+npm run dist            # portable EliaD-<version>.exe
+npm run dist:installer  # EliaD-Setup-<version>.exe (needs NSIS 3 / makensis on your PATH)
 ```
 
-This makes a portable `.exe` in `dist/`. It isn't code-signed, so Windows SmartScreen warns on first run.
+Both land in `dist/`. The installer puts EliaD in your user folder (no admin rights needed), adds Start menu and desktop shortcuts, and shows up in Windows' installed apps list for uninstalling. Your ticks and settings in `%APPDATA%\EliaD` are kept when you uninstall.
+
+Neither file is code-signed yet, so Windows SmartScreen warns on first run.
 
 ## Sources
 
