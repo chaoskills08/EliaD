@@ -2,6 +2,10 @@
 
 A Guardian unlock tracker for Elite Dangerous. It watches your game journals while you play and keeps track of what you still need, so you don't have to juggle Inara, a spreadsheet and your journal folder every time you go Guardian farming.
 
+![EliaD showing the Guardian site you've landed at and an unlock that's ready to hand in](docs/screenshot.png)
+
+EliaD runs on **Windows** only, since that's where Elite Dangerous writes its journals.
+
 ## Download
 
 Grab the latest version from the [Releases](https://github.com/chaoskills08/EliaD/releases) page. There are two options:
