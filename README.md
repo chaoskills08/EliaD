@@ -41,4 +41,8 @@ This makes a portable `.exe` in `dist/`. It isn't code-signed, so Windows SmartS
 - Coordinates, brokers and markets: Spansh.
 - Font: Exo 2, under the SIL Open Font License (`app/fonts/OFL.txt`).
 
+## Licence
+
+MIT. See `LICENSE`. The bundled Exo 2 font keeps its own SIL Open Font License.
+
 Elite Dangerous is a trademark of Frontier Developments plc. EliaD is a fan-made tool and isn't affiliated with Frontier.
