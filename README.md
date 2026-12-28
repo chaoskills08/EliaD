@@ -1,55 +1,69 @@
 # EliaD
 
-A Windows desktop app that tracks Elite Dangerous Guardian technology unlocks by reading your game journals live.
+A Guardian unlock tracker for Elite Dangerous. It watches your game journals while you play and keeps track of what you still need, so you don't have to juggle Inara, a spreadsheet and your journal folder every time you go Guardian farming.
+
+## Download
+
+Grab the latest version from the [Releases](https://github.com/chaoskills08/EliaD/releases) page. There are two options:
+
+- `EliaD-Setup-<version>.exe` installs it with Start menu and desktop shortcuts. No admin rights needed, and you can uninstall it from Windows settings like any other app.
+- `EliaD-<version>.exe` is the portable version, if you'd rather not install anything. Just run it.
+
+Both keep your settings in the same place, so you can switch between them.
+
+Heads up: the app isn't code-signed yet, so Windows will probably warn you the first time. Click **More info**, then **Run anyway**.
 
 ## What it does
 
-- Reads your journal folder as soon as it opens and follows new entries as you play. It finds the folder by itself, even if Windows' Saved Games folder has been moved.
-- Covers all Guardian unlocks: the six modules, the 14 weapons and the three fighters.
-- Ticks an unlock automatically when you hand it in at a Technology Broker.
-- Counts Guardian materials, regular materials and cargo. Cargo only counts what's in the hold of the ship you're flying.
-- Shows a banner when you're ready to unlock something, with the nearest Guardian Technology Brokers.
-- Shows what you still need from a Guardian site when you approach or land there.
-- Ranks farming sites by how much of what you still need they give per hour, and plans a route from where you are.
-- Looks up the nearest markets for the cargo you need.
+- Finds your journal folder on its own (even if you've moved Saved Games) and updates live as you play
+- Covers all the Guardian unlocks: the 6 modules, 14 weapons and 3 fighters
+- Ticks things off automatically once you've handed them in at a tech broker
+- Tells you when you've got everything for an unlock, and where the nearest Guardian tech brokers are
+- Shows what you still need from a site when you land there
+- Ranks the farming sites by what you actually still need, and suggests a route from wherever you are
+- Finds the nearest markets for the cargo bits (HN Shock Mounts and friends)
+
+Cargo only counts if it's in the ship you're flying, same as the broker. The yields for some farming sites are estimates; they're marked with a * in the app.
 
 ## How it was made
 
-Full disclosure: EliaD was vibecoded. It was built with Claude (an AI) doing most of the actual coding, while I steered, tested it against my own journals and decided what it should do. It works well for me, but bugs are possible, so please open an issue if you hit one.
+Full disclosure: EliaD was vibecoded. I built it with Claude (an AI) doing most of the actual coding, while I steered, tested it against my own journals and decided what it should do. It works well for me, but bugs are possible, so please [open an issue](https://github.com/chaoskills08/EliaD/issues) if you hit one.
 
 ## Privacy
 
-EliaD only reads files. It never changes game files. Your journals stay on your computer.
-The only network requests are to [Spansh](https://spansh.co.uk) to look up brokers and markets near the system you're in; the system name is the only thing sent.
-Your choices are saved in EliaD's own folder under `%APPDATA%\EliaD`.
+- It only reads your journals. It never touches game files, and your journals stay on your computer.
+- The only thing it sends anywhere is your current system name, to [Spansh](https://spansh.co.uk), to look up brokers and markets.
+- Your ticks and settings are saved in `%APPDATA%\EliaD`. Uninstalling keeps them, in case you reinstall later.
 
-## Run from source
+## Run it from source
+
+You'll need [Node.js](https://nodejs.org).
 
 ```
 npm install
 npm start
 ```
 
-## Build the Windows app
+## Build it yourself
 
 ```
 npm run dist            # portable EliaD-<version>.exe
 npm run dist:installer  # EliaD-Setup-<version>.exe (needs NSIS 3 / makensis on your PATH)
 ```
 
-Both land in `dist/`. The installer puts EliaD in your user folder (no admin rights needed), adds Start menu and desktop shortcuts, and shows up in Windows' installed apps list for uninstalling. Your ticks and settings in `%APPDATA%\EliaD` are kept when you uninstall.
-
-Neither file is code-signed yet, so Windows SmartScreen warns on first run.
+Both end up in `dist/`.
 
 ## Sources
 
-- Unlock recipes: Inara's Technology Broker guides.
-- Site locations and tips: the Anti-Xeno Initiative wiki, Canonn and community guides.
-- Coordinates, brokers and markets: Spansh.
-- Font: Exo 2, under the SIL Open Font License (`app/fonts/OFL.txt`).
+- Unlock recipes: Inara's Technology Broker guides
+- Site locations and tips: the Anti-Xeno Initiative wiki, Canonn and community guides
+- Coordinates, brokers and markets: Spansh
+- Font: Exo 2, under the SIL Open Font License (`app/fonts/OFL.txt`)
 
 ## Licence
 
-MIT. See `LICENSE`. The bundled Exo 2 font keeps its own SIL Open Font License.
+MIT, see `LICENSE`. The bundled Exo 2 font keeps its own SIL Open Font License.
 
 Elite Dangerous is a trademark of Frontier Developments plc. EliaD is a fan-made tool and isn't affiliated with Frontier.
+
+o7
