@@ -13,6 +13,10 @@ A Windows desktop app that tracks Elite Dangerous Guardian technology unlocks by
 - Ranks farming sites by how much of what you still need they give per hour, and plans a route from where you are.
 - Looks up the nearest markets for the cargo you need.
 
+## How it was made
+
+Full disclosure: EliaD was vibecoded. It was built with Claude (an AI) doing most of the actual coding, while I steered, tested it against my own journals and decided what it should do. It works well for me, but bugs are possible, so please open an issue if you hit one.
+
 ## Privacy
 
 EliaD only reads files. It never changes game files. Your journals stay on your computer.
