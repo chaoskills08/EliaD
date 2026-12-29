@@ -10,7 +10,7 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
 let snap = { mat: {}, alias: {}, cargo: {}, unlocked: {}, brokers: {} }, st = null, first = true;
-const DEFAULT = () => ({ v: 1, want: [], done: [], hideDone: true, jr: 0, jrSet: false, origin: "journal", notified: {}, closed: {} });
+const DEFAULT = () => ({ v: 1, tab: "explore", want: [], done: [], hideDone: true, jr: 0, jrSet: false, origin: "journal", notified: {}, closed: {}, nFirst: true, nRare: true });
 let saveT = null; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => api.saveState(st), 300); };
 
 // ---------- counts ----------
@@ -33,9 +33,13 @@ function render() {
   const act = active(); const need = needTotals(act);
   let got = 0, tot = 0; for (const [m, q] of Object.entries(need)) { tot += q; got += Math.min(have(m), q); }
   const pct = tot ? Math.round(got / tot * 100) : (act.length ? 100 : 0);
-  $("pct").textContent = act.length ? pct + "%" : "–"; $("ring").style.setProperty("--p", act.length ? pct : 0);
-  $("ringLabel").textContent = act.length ? "of chosen unlocks" : "Tick an unlock you want";
-  renderLive(); renderHere(need); renderReady(act); renderGroups(); renderList(need); renderSites(act, need);
+  for (const k of ["explore", "guardian"]) { $("tab-" + k).hidden = st.tab !== k; $("t-" + k).setAttribute("aria-selected", st.tab === k); }
+  renderLive();
+  if (st.tab === "guardian") {
+    $("pct").textContent = act.length ? pct + "%" : "–"; $("ring").style.setProperty("--p", act.length ? pct : 0);
+    $("ringLabel").textContent = act.length ? "of chosen unlocks" : "Tick an unlock you want";
+    renderHere(need); renderReady(act); renderGroups(); renderList(need); renderSites(act, need);
+  } else renderExplore();
 }
 function renderLive() {
   const le = snap.lastEvent; const live = le && Date.now() - Date.parse(le.t) < 15 * 60 * 1000;
@@ -165,6 +169,72 @@ function renderSites(act, need) {
     : `<tr><td colspan="3">No cargo needed for your chosen unlocks.</td></tr>`;
 }
 
+// ---------- exploration ----------
+const STARS = { O: "O class", B: "B class", A: "A class", F: "F class", G: "G class", K: "K class", M: "M class", L: "L brown dwarf", T: "T brown dwarf", Y: "Y brown dwarf",
+  TTS: "T Tauri", AeBe: "Herbig Ae/Be", W: "Wolf-Rayet", WN: "Wolf-Rayet", WNC: "Wolf-Rayet", WC: "Wolf-Rayet", WO: "Wolf-Rayet", C: "Carbon star", CN: "Carbon star", CJ: "Carbon star",
+  MS: "MS class", S: "S class", N: "Neutron star", H: "Black hole", SupermassiveBlackHole: "Supermassive black hole" };
+const starName = c => STARS[c] || (/^D/.test(c) ? "White dwarf" : /_Giant|_SuperGiant/.test(c) ? c.replace(/_/g, " ").replace("SuperGiant", "supergiant").replace("Giant", "giant") : c + " class");
+const planetName = p => String(p || "").replace("Sudarsky class", "Class").replace("Earthlike body", "Earth-like world").replace(" body", "");
+const RARE = /^(Earthlike body|Water world|Ammonia world)$/;
+function bodyValue(b, populated) {
+  if (!b.scanned) return 0; const first = b.wasDiscovered === false && !populated;
+  if (b.star) { let k = /^(N|H|SupermassiveBlackHole)$/.test(b.star) ? 22628 : /^D/.test(b.star) ? 14057 : 1200; let v = k + (b.mass || 0) * k / 66.25; return Math.round(first ? v * 2.6 : v); }
+  const p = b.planet; let k = 300, tb = 93328;
+  if (p === "Metal rich body") { k = 21790; tb = 65631; } else if (p === "Ammonia world") { k = 96932; tb = 0; } else if (p === "Sudarsky class I gas giant") { k = 1656; tb = 0; }
+  else if (p === "High metal content body" || p === "Sudarsky class II gas giant") { k = 9654; tb = p === "High metal content body" ? 100677 : 0; }
+  else if (p === "Earthlike body") { k = 181126; tb = 0; } else if (p === "Water world") { k = 64831; tb = 116295; }
+  if (b.terra) k += tb;
+  const base = k + k * 0.56591828 * Math.pow(b.mass || 0, 0.2); let v = base;
+  if (b.mapped) { const fm = b.wasMapped === false && !populated; let m = first && fm ? 3.699622554 : fm ? 8.0956 : 3.3333333333; if (b.efficient) m *= 1.25; v = base * m; v += Math.max(v * 0.3, 555); }
+  v = Math.max(500, v); return Math.round(first ? v * 2.6 : v);
+}
+const cr = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M cr" : n >= 1e3 ? Math.round(n / 1e3) + "k cr" : n + " cr";
+function organicValue(code) { const s = SPECIES[code]; return s ? s[1] : 0; }
+function renderExplore() {
+  const S = snap.sys || { bodies: {} }, F = snap.firsts;
+  const bodies = Object.values(S.bodies).filter(b => b.scanned || b.bio || Object.keys(b.organics || {}).length).sort((a, b) => (a.ls ?? 1e12) - (b.ls ?? 1e12));
+  const scanned = bodies.filter(b => b.scanned).length, total = S.bodyCount;
+  const pop = S.population > 0;
+  // ring: how much of this system you've scanned
+  const p = total ? Math.round(scanned / total * 100) : 0;
+  $("pct").textContent = total ? scanned + "/" + total : scanned || "–"; $("ring").style.setProperty("--p", p);
+  $("ringLabel").textContent = total ? "bodies scanned here" : "Honk the system to count bodies";
+  // this system
+  let sysValue = 0, bioValue = 0;
+  for (const b of bodies) { sysValue += bodyValue(b, pop); for (const o of Object.values(b.organics || {})) if (o.step >= 3) bioValue += organicValue(o.species); }
+  $("sysHead").innerHTML = S.name ? `<b>${esc(S.name)}</b>${pop ? " (populated, so first-discovery flags don't count here)" : ""}. ${total ? `${scanned} of ${total} bodies scanned${S.allFound ? ", all found" : ""}.` : "Use the discovery scanner to find out how many bodies there are."} Estimated scan value ${cr(sysValue)}${bioValue ? `, plus ${cr(bioValue)} of analysed exobiology` : ""}.`
+    : "Jump somewhere and EliaD will list its bodies as you scan them.";
+  $("sysBodies").innerHTML = bodies.length ? `<table class="stack"><thead><tr><th>Body</th><th>Type</th><th>Distance</th><th>Status</th><th>Value</th><th>Life</th></tr></thead><tbody>${bodies.map(b => {
+    const short = S.name && b.name.startsWith(S.name) ? b.name.slice(S.name.length).trim() || "Star" : b.name;
+    const type = !b.scanned ? '<span class="why">Not scanned yet</span>' : b.star ? esc(starName(b.star)) : esc(planetName(b.planet)) + (b.terra ? ' <span class="flag">terraformable</span>' : "") + (RARE.test(b.planet) ? ' <span class="flag acc">rare</span>' : "");
+    const flags = [];
+    if (b.scanned && b.wasDiscovered === false && !pop) flags.push('<span class="flag">first discovery</span>');
+    if (b.mapped) flags.push(b.wasMapped === false && !pop ? '<span class="flag">first map</span>' : '<span class="flag mut">mapped</span>');
+    else if (b.scanned && !b.star && b.wasMapped === false && !pop) flags.push('<span class="flag acc">map it first</span>');
+    if (b.landable && b.wasFootfalled === false && !pop) flags.push('<span class="flag acc">no footfall yet</span>');
+    const orgs = Object.values(b.organics || {});
+    const seen = new Set(orgs.map(o => o.genus));
+    const left = (b.genuses || []).filter(g => !seen.has(g.code));
+    let life = "";
+    if (b.bio || orgs.length) {
+      life = `${b.bio ? b.bio + " biological" : ""}${b.geo ? (b.bio ? ", " : "") + b.geo + " geological" : ""}<ul class="bio">${orgs.map(o => `<li><span>${esc(o.name)}${o.variant ? ' <span class="why">' + esc(o.variant.replace(o.name, "").replace(/^\s*-\s*/, "")) + "</span>" : ""}</span><span class="steps">${["", "1 of 3 samples", "2 of 3 samples", "analysed"][o.step]}, ${cr(organicValue(o.species))}</span></li>`).join("")}${left.map(g => { const r = GENUS_RANGE[g.code]; return `<li><span>${esc(g.name)}</span><span class="steps">not sampled${r ? ", " + (r[0] === r[1] ? cr(r[0]) : cr(r[0]) + " to " + cr(r[1])) : ""}</span></li>`; }).join("")}${b.bio && !b.genuses.length && !orgs.length ? '<li><span class="why">Map the body to see which genera are here</span></li>' : ""}</ul>`;
+    }
+    return `<tr><td><b>${esc(short)}</b></td><td>${type}</td><td class="n">${b.ls != null ? fmt(b.ls) + " ls" : ""}</td><td>${flags.join(" ") || '<span class="why">–</span>'}</td><td class="n">${b.scanned ? cr(bodyValue(b, pop)) : ""}</td><td>${life}</td></tr>`; }).join("")}</tbody></table>`
+    : `<p class="sub">No bodies scanned in this system yet.</p>`;
+  if (!F) { $("tiles").innerHTML = '<p class="sub">Counting your firsts…</p>'; return; }
+  const tile = (n, l) => `<div class="tile"><b>${n == null ? "–" : fmt(n)}</b><span>${l}</span></div>`;
+  $("tiles").innerHTML = tile(F.stars + F.planets, `first discoveries<br>${fmt(F.planets)} planets, ${fmt(F.stars)} stars`) + tile(F.systems, "first systems") + tile(F.maps, "first maps") + tile(F.footfalls, "first footfalls") + tile(F.exobio, "exobiology firsts");
+  $("minimum").innerHTML = F.minimum ? `<p class="why" style="margin-top:8px">Your game stats show ${fmt(F.jumps.stats)} jumps but your journals only hold ${fmt(F.jumps.journals)}, so some older journals are missing. Treat these totals as a minimum. Footfalls and exobiology come from the game's own stats, so they're complete.</p>` : "";
+  const T = F.trip;
+  $("trip").innerHTML = `<div class="banner"><h3>This trip</h3><p>${T.since ? "Since you last sold exploration data on " + new Date(T.since).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : "Since your journals began"}: ${fmt(T.bodies)} first discoveries, ${fmt(T.systems)} first systems, ${fmt(T.maps)} first maps and ${fmt(T.exobio)} exobiology ${T.exobio === 1 ? "analysis" : "analyses"}.</p></div>`;
+  const U = F.unsold, ub = (U.exobioSpecies || []).reduce((a, c) => a + organicValue(c), 0);
+  $("unsold").innerHTML = (U.bodies || U.maps || U.exobio) ? `<div class="banner" style="border-color:var(--acc)"><h3>Unsold data</h3><p>If you die before selling, you lose ${[U.bodies ? fmt(U.bodies) + " first discoveries in " + fmt(U.systems) + " systems" : "", U.maps ? fmt(U.maps) + " first maps" : "", U.exobio ? fmt(U.exobio) + (U.exobio === 1 ? " exobiology analysis" : " exobiology analyses") + " (about " + cr(ub) + " at base price)" : ""].filter(Boolean).join(", ")}.</p></div>` : "";
+  const bars = (o, nm) => { const e = Object.entries(o).sort((a, b) => b[1] - a[1]); const max = e.length ? e[0][1] : 1;
+    return `<div class="bars">${e.map(([k, v]) => `<div><span>${esc(nm(k))}</span><i style="width:${Math.max(2, v / max * 100)}%"></i><em>${fmt(v)}</em></div>`).join("")}</div>`; };
+  $("byType").innerHTML = `<p class="why">Stars</p>${bars(F.byType.star, starName)}<p class="why" style="margin-top:10px">Planets</p>${bars(F.byType.planet, planetName)}`;
+  $("recent").innerHTML = `<table class="stack"><thead><tr><th>Body</th><th>Type</th><th>When</th></tr></thead><tbody>${F.list.slice(0, 25).map(x => `<tr><td>${esc(x.body)}${x.sold ? "" : ' <span class="flag acc">unsold</span>'}</td><td>${x.star ? esc(starName(x.star)) : esc(planetName(x.planet)) + (x.terra ? " (terraformable)" : "")}</td><td class="n">${new Date(x.t).toLocaleDateString([], { month: "short", day: "numeric" })}</td></tr>`).join("")}</tbody></table>`;
+}
+
 // ---------- alerts ----------
 function alerts() {
   for (const u of UNLOCKS) {
@@ -181,6 +251,8 @@ document.addEventListener("change", e => {
   if (t.dataset.w) { const i = t.dataset.w; st.want = t.checked ? [...new Set([...st.want, i])] : st.want.filter(x => x !== i); }
   else if (t.dataset.d) { const i = t.dataset.d; st.done = t.checked ? [...new Set([...st.done, i])] : st.done.filter(x => x !== i); }
   else if (t.id === "hideDone") st.hideDone = t.checked;
+  else if (t.id === "nFirst") st.nFirst = t.checked;
+  else if (t.id === "nRare") st.nRare = t.checked;
   else if (t.id === "origin") st.origin = t.value;
   else if (t.id === "jr") { st.jrSet = true; st.jr = Math.min(120, Math.max(5, parseFloat(t.value) || 50)); }
   else return;
@@ -188,11 +260,17 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("toggle", e => { const g = e.target.dataset && e.target.dataset.group; if (g && st) { st.closed[g] = !e.target.open; save(); } }, true);
 $("pick").addEventListener("click", async () => { await api.chooseFolder(); });
+for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("click", () => { st.tab = b.dataset.tab; save(); render(); });
 
 // ---------- start: journals are read as soon as the app opens ----------
 (async () => {
   st = Object.assign(DEFAULT(), await api.loadState() || {});
-  $("hideDone").checked = st.hideDone;
+  $("hideDone").checked = st.hideDone; $("nFirst").checked = st.nFirst; $("nRare").checked = st.nRare;
+  api.onNotable(n => {
+    if (!(st.nFirst || (st.nRare && n.rare))) return;
+    const what = n.star ? starName(n.star) : (n.terra ? "terraformable " : "") + (n.planet || "body").toLowerCase();
+    api.notify(n.kind === "map" ? "First map" : n.rare ? "Rare first discovery" : "First discovery", n.body + (n.kind === "map" ? " mapped first" : ": " + what));
+  });
   let pending = false;
   api.onSnapshot(s => { snap = s; alerts(); first = false;
     // draw at most once per frame, however fast the journal is written

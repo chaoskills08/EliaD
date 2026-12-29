@@ -10,5 +10,6 @@ contextBridge.exposeInMainWorld("eliad", {
   notify: (title, body) => ipcRenderer.send("notify", { title, body }),
   brokers: sys => ipcRenderer.invoke("lookup:brokers", sys),
   market: (sys, commodity, need) => ipcRenderer.invoke("lookup:market", sys, commodity, need),
+  onNotable: cb => ipcRenderer.on("explore:notable", (e, n) => cb(n)),
   openExternal: url => ipcRenderer.send("open:external", url)
 });

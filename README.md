@@ -1,6 +1,6 @@
 # EliaD
 
-A Guardian unlock tracker for Elite Dangerous. It watches your game journals while you play and keeps track of what you still need, so you don't have to juggle Inara, a spreadsheet and your journal folder every time you go Guardian farming.
+An exploration and Guardian unlock tracker for Elite Dangerous. It watches your game journals while you play, so you can see what's in the system you're in, what you've been first to find, and what you still need for Guardian unlocks, without juggling Inara, a spreadsheet and your journal folder.
 
 ![EliaD showing the Guardian site you've landed at and an unlock that's ready to hand in](docs/screenshot.png)
 
@@ -19,7 +19,16 @@ Heads up: the app isn't code-signed yet, so Windows will probably warn you the f
 
 ## What it does
 
-- Finds your journal folder on its own (even if you've moved Saved Games) and updates live as you play
+**Exploration**
+- Lists the bodies in the system you're in as you scan and map them, with type, distance, estimated value and whether you're first to discover, map or set foot on them
+- Shows the life on each body: the genera found, how far you are through sampling each species, and what it's worth at Vista Genomics
+- Counts your firsts from all your journals: first discoveries (planets and stars), first systems, first maps, first footfalls and exobiology firsts
+- Warns you about unsold data you'd lose if you died, and shows what you've found this trip
+- Breaks your first discoveries down by star and planet type, with a list of your most recent ones
+- Can notify you on every first, or only on rare finds like Earth-likes, water worlds and black holes
+
+**Guardian**
+
 - Covers all the Guardian unlocks: the 6 modules, 14 weapons and 3 fighters
 - Ticks things off automatically once you've handed them in at a tech broker
 - Tells you when you've got everything for an unlock, and where the nearest Guardian tech brokers are
@@ -27,7 +36,7 @@ Heads up: the app isn't code-signed yet, so Windows will probably warn you the f
 - Ranks the farming sites by what you actually still need, and suggests a route from wherever you are
 - Finds the nearest markets for the cargo bits (HN Shock Mounts and friends)
 
-Cargo only counts if it's in the ship you're flying, same as the broker. The yields for some farming sites are estimates; they're marked with a * in the app.
+EliaD finds your journal folder on its own (even if you've moved Saved Games) and updates live as you play. Cargo only counts if it's in the ship you're flying, same as the broker. The yields for some farming sites are estimates; they're marked with a * in the app.
 
 ## How it was made
 
@@ -62,6 +71,8 @@ Both end up in `dist/`.
 - Unlock recipes: Inara's Technology Broker guides
 - Site locations and tips: the Anti-Xeno Initiative wiki, Canonn and community guides
 - Coordinates, brokers and markets: Spansh
+- Exobiology values: the [EDMC-BioScan](https://github.com/Silarn/EDMC-BioScan) project
+- Body values: the community's exploration value formula (estimates)
 - Font: Exo 2, under the SIL Open Font License (`app/fonts/OFL.txt`)
 
 ## Licence

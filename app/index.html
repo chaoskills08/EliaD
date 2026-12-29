@@ -8,11 +8,23 @@
 </head><body>
 <header><div class="hd"><div>
 <h1>EliaD</h1>
-<p>Guardian unlocks, read live from your Elite Dangerous journals. Tick what you want; EliaD tracks the materials, marks unlocks as you hand them in, and plans where to farm.</p>
+<p>Exploration and Guardian unlocks, read live from your Elite Dangerous journals.</p>
 <div class="acts"><span id="live" class="livepill"><i class="dot"></i><span id="liveText">Reading your journals…</span></span><button id="pick" type="button" class="small">Change journal folder</button></div>
 <div id="status"></div>
 </div><div class="ring" id="ring" style="--p:0"><div><b id="pct">0%</b><span id="ringLabel">of chosen unlocks</span></div></div></div></header>
+<nav class="tabs" role="tablist" aria-label="Pages"><button role="tab" id="t-explore" data-tab="explore">Exploration</button><button role="tab" id="t-guardian" data-tab="guardian">Guardian</button></nav>
 <main>
+<div id="tab-explore" role="tabpanel" aria-labelledby="t-explore">
+<div id="unsold"></div>
+<section><h2>This system</h2><div id="sysHead" class="sub"></div><div id="sysBodies"></div></section>
+<section><h2>Firsts</h2><p class="sub">Counted from all your journals. Populated systems are left out because they show false first-discovery flags.</p>
+<div id="tiles" class="tiles"></div><div id="minimum"></div><div id="trip"></div>
+<div class="twocol"><div><h3 class="t">First discoveries by type</h3><div id="byType"></div></div><div><h3 class="t">Recent firsts</h3><div id="recent"></div></div></div>
+<div class="opts" style="margin-top:18px"><label class="chk"><input type="checkbox" id="nFirst"> Notify me on every first discovery and first map</label><label class="chk"><input type="checkbox" id="nRare"> Notify me on rare finds (Earth-likes, water and ammonia worlds, terraformables, neutron stars, black holes)</label></div>
+</section>
+<p class="sub" style="margin-top:20px">Body values are estimates from the community's value formula. Exobiology values are Vista Genomics base prices from the EDMC-BioScan project; a first logged sample pays five times as much.</p>
+</div>
+<div id="tab-guardian" role="tabpanel" aria-labelledby="t-guardian" hidden>
 <div id="here"></div>
 <div id="ready"></div>
 <section><h2>Unlocks</h2><p class="sub">Each unlock is a one-time trade at a Guardian Technology Broker. Unlocks you've handed in are ticked automatically from your journals.</p>
@@ -27,7 +39,9 @@
 <h3 class="t">Cargo to buy</h3><p class="sub">Looked up live on Spansh from the system you're in. Stock changes, so it's worth a check before a long trip.</p>
 <table class="stack"><thead><tr><th>Commodity</th><th>Still to get</th><th>Nearest market</th></tr></thead><tbody id="mk"></tbody></table></section>
 <p class="sub" style="margin-top:20px">Recipes from Inara's Technology Broker guides. Site and broker locations from Spansh, the Anti-Xeno Initiative and community guides. Check the broker screen in game before trading, since Frontier can change recipes.</p>
+</div>
 </main>
 <script src="data.js"></script>
+<script src="species.js"></script>
 <script src="app.js"></script>
 </body></html>

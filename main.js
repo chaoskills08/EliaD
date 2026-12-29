@@ -6,6 +6,8 @@ const fs = require("fs");
 const os = require("os");
 const { execFile } = require("child_process");
 const J = require("./shared/journal.js");
+const F = require("./shared/firsts.js");
+const S = require("./shared/system.js");
 
 let win = null;
 const userDir = () => app.getPath("userData");
@@ -40,11 +42,13 @@ async function findJournalDir() {
 }
 
 // ---------- journal reading and live tail ----------
+let expEvents = [], sys = S.createSystem(), firsts = null, firstsDirty = true, live = false;
 let inv = J.createInv(), dir = null, watcher = null, offsets = {}, pending = "", stats = { files: 0, events: 0, error: "" };
 let sendTimer = null, extras = {};
 function scheduleSend() { clearTimeout(sendTimer); sendTimer = setTimeout(sendSnapshot, 250); }
 function sendSnapshot() {
-  const snap = Object.assign({}, inv, { status: extras.status || null, dir, stats });
+  if (firstsDirty) { firsts = F.countFirsts(expEvents); firstsDirty = false; }
+  const snap = Object.assign({}, inv, { status: extras.status || null, dir, stats, sys, firsts });
   if (win && !win.isDestroyed()) win.webContents.send("journal:snapshot", snap);
 }
 function journalFiles() {
@@ -59,7 +63,16 @@ function readFrom(file) {
   const text = buf.toString("utf8"); const lines = text.split(/\r?\n/);
   // keep a half-written last line for the next read
   const last = lines.pop(); if (last) offsets[file] -= Buffer.byteLength(last, "utf8");
-  for (const l of lines) { if (!J.wanted(l)) continue; try { J.apply(inv, JSON.parse(l)); stats.events++; } catch (e) {} }
+  for (const l of lines) {
+    const name = eventName(l); if (!name) continue;
+    const a = J.wanted(l), x = F.RELEVANT.has(name), y = S.EVENTS.has(name);
+    if (!a && !x && !y) continue;
+    let e; try { e = JSON.parse(l); } catch (err) { continue; }
+    stats.events++;
+    if (a) J.apply(inv, e);
+    if (x) { expEvents.push(e); firstsDirty = true; }
+    if (y) { S.applySystem(sys, e); if (live) notable(e); }
+  }
 }
 function readSide(name) {
   try {
@@ -68,7 +81,21 @@ function readSide(name) {
     if (name === "Status.json") extras.status = o;
   } catch (e) {}
 }
+function eventName(l) { const i = l.indexOf('"event":"'); if (i < 0) return null; return l.slice(i + 9, l.indexOf('"', i + 9)); }
+// new firsts while you play: sent to the window, which decides what to show as a notification
+function notable(e) {
+  if (!win || win.isDestroyed() || sys.population > 0) return;
+  if (e.event === "Scan" && (e.StarType || e.PlanetClass) && e.WasDiscovered === false && !/\sRing$/.test(e.BodyName || "")) {
+    const rare = /^(Earthlike body|Water world|Ammonia world)$/.test(e.PlanetClass || "") || e.TerraformState === "Terraformable" || /^(H|N|SupermassiveBlackHole)$/.test(e.StarType || "");
+    win.webContents.send("explore:notable", { kind: "first", body: e.BodyName, star: e.StarType || "", planet: e.PlanetClass || "", terra: e.TerraformState === "Terraformable", rare });
+  }
+  if (e.event === "SAAScanComplete") {
+    const b = sys.bodies[e.BodyID];
+    if (b && b.wasMapped === false) win.webContents.send("explore:notable", { kind: "map", body: e.BodyName, planet: b.planet || "", rare: false });
+  }
+}
 async function loadAll() {
+  live = false; expEvents = []; sys = S.createSystem(); firstsDirty = true;
   inv = J.createInv(); offsets = {}; stats = { files: 0, events: 0, error: "" }; extras = {};
   dir = await findJournalDir();
   try {
@@ -76,7 +103,7 @@ async function loadAll() {
     for (const f of files) readFrom(f);
     for (const s of ["Cargo.json", "Status.json"]) readSide(s);
   } catch (e) { stats.error = "Can't read " + dir + ": " + e.message; }
-  startWatch(); sendSnapshot();
+  live = true; startWatch(); sendSnapshot();
 }
 function startWatch() {
   if (watcher) { try { watcher.close(); } catch (e) {} watcher = null; }

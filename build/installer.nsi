@@ -3,7 +3,7 @@
 Unicode true
 !include "MUI2.nsh"
 !define APPNAME "EliaD"
-!define VERSION "1.0.0"
+!define VERSION "1.1.0"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\EliaD"
 Name "${APPNAME}"
 OutFile "..\dist\EliaD-Setup-${VERSION}.exe"
@@ -23,7 +23,7 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
-VIProductVersion "1.0.0.0"
+VIProductVersion "1.1.0.0"
 VIAddVersionKey "ProductName" "EliaD"
 VIAddVersionKey "FileDescription" "EliaD installer"
 VIAddVersionKey "FileVersion" "${VERSION}"
